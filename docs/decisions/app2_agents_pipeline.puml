@@ -1,0 +1,27 @@
+@startuml
+title Approach 2 — статья проходит через агентов
+
+start
+
+:Trigger: task;
+
+:Agent 1 — LLM: plan search;
+:Agent 1 — tool: fetch(url);
+:Agent 1 — LLM: extract fields;
+
+:Agent 2 — LLM: classify + summarize;
+if (confidence low?) then (yes)
+  :Agent 2 — LLM: re-check;
+else (no)
+endif
+
+:Agent 3 — LLM: approve?;
+if (approved?) then (yes)
+  :save(article) в DB; <<#LightGreen>>
+  :emit "saved"; <<#LightGreen>>
+else (no)
+  :discard(article); <<#LightPink>>
+endif
+
+stop
+@enduml

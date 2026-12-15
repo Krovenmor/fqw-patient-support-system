@@ -1,0 +1,31 @@
+@startuml
+title Approach 1 — статья проходит конвейер
+
+start
+
+:Trigger: submit(url);
+
+:Resolve WebSiteHandler по домену (SiteA / SiteB);
+
+:fetchAndParse(url) -> RawArticle;
+
+:normalize(RawArticle);
+
+if (hard rule: overview ok?) then (yes)
+  :LLM classify(article) -> {category, confidence};
+  if (schema valid?) then (yes)
+    if (approved?) then (yes)
+      :save(article) в DB; <<#LightGreen>>
+      :emit "saved"; <<#LightGreen>>
+    else (no)
+      :discard(article, "llm rejected"); <<#LightPink>>
+    endif
+  else (no)
+    :discard(article, "invalid llm schema"); <<#LightPink>>
+  endif
+else (no)
+  :discard(article, "rule: empty/short overview"); <<#LightPink>>
+endif
+
+stop
+@enduml
